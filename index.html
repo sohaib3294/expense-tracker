@@ -1,11 +1,81 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Expense Tracker</title>
-<style>body{font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0;background:#0f172a;color:#fff}.card{background:#1e293b;padding:2rem;border-radius:16px;width:min(92vw,420px)}input,button{padding:.6rem;border-radius:8px;border:0;margin:.2rem}button{background:#22c55e;cursor:pointer}li{display:flex;justify-content:space-between;margin:.4rem 0}</style></head>
-<body><main class="card"><h1>Expense Tracker</h1><h2 id="balance">Rs 0</h2>
-<input id="desc" placeholder="Description"><input id="amt" type="number" placeholder="+income / -expense"><button onclick="add()">Add</button>
-<ul id="list"></ul></main><script>
-let items=JSON.parse(localStorage.getItem('expenses')||'[]');
-function render(){list.innerHTML=items.map((x,i)=>`<li>${x.desc} <span>Rs ${x.amt} <button onclick="del(${i})">x</button></span></li>`).join('');
-balance.textContent='Rs '+items.reduce((s,x)=>s+x.amt,0);localStorage.setItem('expenses',JSON.stringify(items));}
-function add(){if(!desc.value||!amt.value)return;items.push({desc:desc.value,amt:+amt.value});desc.value=amt.value='';render();}
-function del(i){items.splice(i,1);render();}render();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense Tracker — Sohaib bin Naseer</title>
+<meta name="description" content="Track income and expenses with categories, filters, monthly totals and CSV export. Data stays in your browser.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <p class="eyebrow">Personal finance</p>
+    <h1>Expense Tracker</h1>
+    <p class="sub">Income, expenses, categories and monthly totals — saved in your browser, no account needed.</p>
+  </header>
+
+  <section class="summary" aria-label="Summary">
+    <div class="stat balance"><span>Balance</span><strong id="balance">Rs 0</strong></div>
+    <div class="stat"><span>Income</span><strong id="income" class="pos">Rs 0</strong></div>
+    <div class="stat"><span>Expenses</span><strong id="expense" class="neg">Rs 0</strong></div>
+    <div class="stat"><span>This month</span><strong id="monthExpense" class="neg">Rs 0</strong></div>
+  </section>
+
+  <form id="form" novalidate>
+    <h2 id="formTitle">Add transaction</h2>
+    <div class="grid">
+      <label>Description
+        <input id="description" type="text" maxlength="80" placeholder="e.g. Groceries" autocomplete="off">
+      </label>
+      <label>Amount (Rs)
+        <input id="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="2500">
+      </label>
+      <label>Type
+        <select id="type">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+      </label>
+      <label>Category
+        <select id="category"></select>
+      </label>
+      <label>Date
+        <input id="date" type="date">
+      </label>
+    </div>
+    <p id="error" class="error" role="alert" hidden></p>
+    <div class="actions">
+      <button type="submit" id="submitBtn">Add transaction</button>
+      <button type="button" id="cancelEdit" class="ghost" hidden>Cancel edit</button>
+    </div>
+  </form>
+
+  <section aria-label="Transactions">
+    <div class="toolbar">
+      <h2>Transactions</h2>
+      <button type="button" id="exportCsv" class="ghost">Export CSV</button>
+    </div>
+    <div class="filters">
+      <label class="search">Search
+        <input id="search" type="search" placeholder="Search description…">
+      </label>
+      <label>Type
+        <select id="filterType">
+          <option value="all">All</option>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+      </label>
+      <label>Category
+        <select id="filterCategory"><option value="all">All categories</option></select>
+      </label>
+    </div>
+    <ul id="list"></ul>
+    <p id="empty" class="empty" hidden>No transactions match. Add one above, or clear the filters.</p>
+  </section>
+</main>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
